@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة تسعير الليزر</title>
+<meta name="robots" content="noindex"><meta name="claude:search" content="حاسبة عربية لتسعير شغل القص والحفر بالليزر والطباعة السبلميشن. تدخل الخامة والمقاس ووقت الماكينة ونسبة الربح فتطلع سعر القطعة والكمية وتفصيل التكلفة وعرض سعر جاهز للنسخ. Laser cutting price calculator, engraving quote, sublimation cost.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#fff,#1f2124);--ink:light-dark(#121315,#f1f2f4);--soft:light-dark(#5a5e66,#a5abb5);--line:light-dark(#cfd2d8,#3a3e45);--hot:light-dark(#d63f00,#ff7a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Readex Pro",Tahoma,Arial,sans-serif;overflow-x:clip}h1,h2,p{margin:0;line-height:1.3}h2{font-size:18px}
+.wrap{max-width:1180px;margin:auto;padding-inline:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;min-height:44px;padding:8px 15px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.go{background:#ff4f00;border-color:#ff4f00;color:#111;font-weight:700}
+input,select{font:inherit;width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}input[type=range]{accent-color:#ff4f00;padding:0;border:0;background:none}
+label{display:grid;gap:3px;font-size:14px;color:var(--soft);align-content:end}:focus-visible{outline:3px solid #ff4f00;outline-offset:1px}.note{font-size:14px;color:var(--soft)}.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--panel);border-radius:10px;padding:18px;display:grid;gap:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.out{background:#121315;color:#fff;padding-block:22px 26px}.out .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:end}.out h1{font-size:20px;font-weight:600}
+.big{font-size:clamp(46px,9vw,84px);font-weight:700;line-height:1.1!important;color:#ff6a26}.big small{font-size:.32em;color:#fff}.out .sub{color:#c5c9d1}.out .sub b{color:#fff}
+.scale{display:flex;height:58px;border-radius:6px;overflow:hidden;background:#33363c;direction:rtl}.scale i{display:block;height:100%;transition:width .25s}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:12px;font-size:15px}.keys div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #3a3e45;padding-block:4px}.keys span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-inline-end:7px}
+@media(max-width:760px){.out .wrap{grid-template-columns:minmax(0,1fr);gap:14px}}
+</style>
+<header class="out"><div class="wrap"><div><h1>حاسبة تسعير الليزر</h1><p class="big"><span id="unit">0</span> <small>ج للقطعة</small></p><p class="sub" id="sum"></p><p class="sub" id="min"></p></div>
+<div><div class="scale" id="scale" role="img" aria-label="تقسيم سعر القطعة"></div><div class="keys" id="keys"></div></div></div></header>
+<style>.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px;align-items:start}@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}.warn{background:light-dark(#ffe6da,#4a2110);border-radius:6px;padding:10px 12px;font-size:15px}
+.tiers div{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:7px;border-bottom:1px solid var(--line)}.tiers i{display:block;height:16px;background:#ff4f00;border-radius:3px}.quotes div{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-block:8px}
+#mats{display:grid;gap:10px}.m{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr)) 44px;gap:6px;align-items:end}.m button{padding:0}@media(max-width:520px){.m{grid-template-columns:repeat(3,minmax(0,1fr)) 44px}.m label:first-child{grid-column:1/-1}}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}</style>
+<main class="wrap cols">
+<div style="display:grid;gap:18px">
+<section class="card"><h2>الشغلانة</h2><div class="row" id="mach" role="group" aria-label="الماكينة"></div>
+<label>الخامة<select id="mat"></select></label>
+<div class="g"><label>عرض القطعة (سم)<input id="w" type="number" min="0" step="0.1" inputmode="decimal"></label><label>ارتفاع القطعة (سم)<input id="h" type="number" min="0" step="0.1" inputmode="decimal"></label><label>الكمية<input id="q" type="number" min="1" inputmode="numeric"></label><label>وقت الماكينة للقطعة (دقيقة)<input id="t" type="number" min="0" step="0.5" inputmode="decimal"></label><label>شغل إيد للقطعة (دقيقة)<input id="l" type="number" min="0" step="0.5" inputmode="decimal"></label><label>تجهيز التصميم للطلب كله (دقيقة)<input id="d" type="number" min="0" inputmode="decimal"></label><label>إضافات للقطعة: حلقة، تغليف (ج)<input id="x" type="number" min="0" step="0.5" inputmode="decimal"></label><label>توصيل أو مصاريف للطلب (ج)<input id="s" type="number" min="0" inputmode="decimal"></label></div>
+<p class="warn" id="warn" hidden></p>
+<label><span>نسبة الربح فوق التكلفة: <b id="pv" style="color:var(--hot);font-size:18px"></b></span><input id="p" type="range" min="0" max="300" step="5"></label></section>
+<section class="card"><h2>عرض السعر للعميل</h2><div class="g"><label>اسم العميل<input id="cn"></label><label>وصف الشغل<input id="ds"></label></div><p id="quote" style="white-space:pre-wrap;background:var(--bg);border-radius:6px;padding:12px"></p><div class="row"><button class="go" id="copy">نسخ العرض</button><button id="save">حفظ التسعيرة</button></div><p class="note" id="copied" role="status"></p></section>
+</div>
+<div style="display:grid;gap:18px">
+<section class="card"><h2>السعر لما الكمية تزيد</h2><div class="tiers" id="tiers"></div><p class="note">تكلفة التصميم والتوصيل بتتوزع على عدد القطع، فالسعر بينزل ونسبة ربحك زي ما هي.</p></section>
+<section class="card"><details id="setD" open><summary>أسعارك الأساسية</summary><p class="warn" id="ex" style="margin-bottom:12px">الأرقام دي مثال. غيّرها بأسعار الخامات والكهرباء عندك قبل ما تعتمد على الحاسبة.</p><div id="mats"></div><div class="row" style="margin-top:10px"><button id="addM">خامة جديدة</button></div><div class="g" id="rates" style="margin-top:14px"></div></details></section>
+<section class="card" id="qbox" hidden><h2>تسعيرات محفوظة</h2><div class="quotes" id="quotes"></div></section>
+</div></main>
+<footer class="wrap" style="padding-block:26px"><p class="note" id="where"></p><details><summary>انقل أسعارك لجهاز تاني</summary><div class="row"><button id="exp">نسخ كود أسعاري</button><input id="impT" dir="ltr" aria-label="كود الأسعار" placeholder="الصق الكود هنا على الجهاز التاني" style="flex:1 1 220px"><button id="imp">استخدم الكود</button></div><p class="note" id="impS" role="status"></p></details></footer>
+<script>
+{
+const $=i=>document.getElementById(i),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>Math.max(0,+v||0),f=v=>(Math.round(v*100)/100).toLocaleString('en-US'),KEY='laser-price-v1';
+const MACH={cut:['قص وحفر 60 وات',40,60],fib:['فايبر 30 وات',0,0],sub:['سبلميشن',29.7,42]};
+const RATES=[['cut','ساعة ماكينة القص (ج)'],['fib','ساعة الفايبر (ج)'],['sub','ساعة الطابعة والمكبس (ج)'],['hand','ساعة شغل الإيد (ج)'],['des','ساعة التصميم (ج)'],['waste','هالك الخامة (%)'],['round','تقريب السعر لأقرب (ج)'],['least','أقل قيمة للطلب (ج)']];
+// كل خامة: الاسم، سعر اللوح أو القطعة، مقاس اللوح بالسم (0 = بالقطعة)
+const FRESH=()=>({mach:'cut',mat:0,w:'5',h:'7',q:'10',t:'2',l:'1',d:'15',x:'3',s:'0',p:'60',cn:'',ds:'ميدالية خشب بالاسم',ex:true,quotes:[],mats:[['خشب MDF 3 مم',120,122,244,'cut'],['أكريليك 3 مم',900,122,244,'cut'],['بلوود 3 مم',250,122,244,'cut'],['قطعة معدن جاهزة',15,0,0,'fib'],['مج سبلميشن',45,0,0,'sub'],['ورق سبلميشن A3',4,29.7,42,'sub']],r:{cut:90,fib:90,sub:50,hand:50,des:80,waste:15,round:1,least:50}});
+let S,db=null,tick;const F=['w','h','q','t','l','d','x','s','p','cn','ds'];
+function calc(q){const[name,price,sw,sh]=S.mats[S.mat]||['',0,0,0],r=S.r,w=n(S.w),h=n(S.h),unit=!n(sw)||!n(sh),mat=unit?n(price):w*h/(n(sw)*n(sh))*n(price)*(1+n(r.waste)/100),mac=n(S.t)/60*n(r[S.mach]),hand=n(S.l)/60*n(r.hand),des=n(S.d)/60*n(r.des)/q,ext=n(S.x),del=n(S.s)/q,cost=mat+mac+hand+des+ext+del,step=Math.max(.01,n(r.round));
+  let price1=Math.ceil((cost*(1+n(S.p)/100))/step-1e-9)*step,min=false;if(price1*q<n(r.least)&&q>0){price1=Math.ceil(n(r.least)/q/step-1e-9)*step;min=true}return{mat,mac,hand,des,ext,del,cost,price:price1,profit:price1-cost,min,unit,name}}
+const PARTS=[['mat','الخامة','#8d939e'],['mac','الماكينة','#c9ced8'],['hand','شغل الإيد','#6b8cff'],['des','التصميم','#a58bff'],['ext','الإضافات','#4fc3c7'],['del','التوصيل','#e3c04d'],['profit','ربحك','#ff6a26']];
+const quote=(c,q)=>`${S.cn?`أهلًا ${S.cn}،\n`:''}${S.ds||c.name}\nالمقاس: ${f(n(S.w))} × ${f(n(S.h))} سم\nالكمية: ${q}\nسعر القطعة: ${f(c.price)} جنيه\nالإجمالي: ${f(c.price*q)} جنيه`;
+function draw(){const q=Math.max(1,Math.floor(n(S.q)||1)),c=calc(q),tot=c.cost+Math.max(0,c.profit)||1;$('unit').textContent=f(c.price);$('sum').innerHTML=`إجمالي ${q} قطعة: <b>${f(c.price*q)} ج</b> · ربحك في الطلب: <b>${f(c.profit*q)} ج</b>`;$('min').textContent=c.min?'السعر مرفوع لأقل قيمة طلب عندك.':`ما تنزلش عن ${f(c.cost)} ج للقطعة، دي تكلفتها عليك.`;
+  $('scale').innerHTML=PARTS.map(([k,,b])=>`<i style="width:${Math.max(0,c[k])/tot*100}%;background:${b}"></i>`).join('');$('keys').innerHTML=PARTS.filter(([k])=>c[k]>0.004).map(([k,l,b])=>`<div><span style="--c:${b}">${l}</span><b>${f(c[k])}</b></div>`).join('');
+  const[,bw,bh]=MACH[S.mach],a=Math.min(n(S.w),n(S.h)),b=Math.max(n(S.w),n(S.h)),big=bw&&(a>bw||b>bh);$('warn').hidden=!big;$('warn').textContent=big?(S.mach==='cut'?'المقاس أكبر من سطح الماكينة (40 × 60 سم). لازم يتقسم على أكتر من جزء.':'المقاس أكبر من ورقة A3 (29.7 × 42 سم).'):'';$('pv').textContent=S.p+'%';
+  const ts=[...new Set([1,10,25,50,100,q])].sort((x,y)=>x-y),mx=Math.max(...ts.map(x=>calc(x).price))||1;$('tiers').innerHTML=ts.map(x=>{const z=calc(x);return`<div style="${x===q?'font-weight:700':''}"><span>${x} قطعة</span><i style="width:${z.price/mx*100}%"></i><span>${f(z.price)} ج</span></div>`}).join('');$('quote').textContent=quote(c,q);keep()}
+function lists(){$('mach').innerHTML=Object.entries(MACH).map(([k,v])=>`<button data-mach="${k}" aria-pressed="${S.mach===k}">${v[0]}</button>`).join('');const o=S.mats.map((m,i)=>[m,i]).filter(([m])=>m[4]===S.mach);if(!o.some(([,i])=>i===S.mat))S.mat=o[0]?.[1]??-1;$('mat').innerHTML=o.map(([m,i])=>`<option value="${i}">${esc(m[0])}</option>`).join('')||'<option value="-1">ضيف خامة للماكينة دي من أسعارك الأساسية</option>';$('mat').value=S.mat}
+function setup(){$('ex').hidden=!S.ex;$('mats').innerHTML=S.mats.map((m,i)=>m[4]!==S.mach?'':`<div class="m">${[['الخامة',0],[m[2]?'سعر اللوح':'سعر القطعة',1],['عرض اللوح',2],['طول اللوح',3]].map(([l,j])=>`<label>${l}<input id="m${i}_${j}" data-m="${i},${j}" ${j?'type="number" min="0" step="any" inputmode="decimal"':''} value="${esc(m[j])}"></label>`).join('')}<button data-dm="${i}" aria-label="حذف ${esc(m[0])}">×</button></div>`).join('')+'<p class="note">لو الخامة بتتشترى بالقطعة، خلي العرض والطول 0.</p>';$('rates').innerHTML=RATES.map(([k,l])=>`<label>${l}<input id="r_${k}" data-r="${k}" type="number" min="0" step="any" inputmode="decimal" value="${esc(S.r[k])}"></label>`).join('')}
+function quotes(){$('qbox').hidden=!S.quotes.length;$('quotes').innerHTML=S.quotes.map((x,i)=>`<div><span>${esc(x.ds)}${x.cn?' · '+esc(x.cn):''}<br><small class="note">${esc(x.date)} · ${esc(x.q)} قطعة · ${f(n(x.price))} ج للقطعة</small></span><span class="row"><button data-o="${i}">فتح</button><button data-dq="${i}" aria-label="حذف التسعيرة">×</button></span></div>`).join('')}
+function all(){F.forEach(k=>$(k).value=S[k]);lists();setup();quotes();draw()}
+// ---------- الحفظ: حسابك لو متاح، وإلا المتصفح ----------
+let ready=false,wr=Promise.resolve();
+function keep(){if(!ready)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}clearTimeout(tick);if(db)tick=setTimeout(()=>{const d=JSON.stringify(S);wr=wr.then(()=>db.doc('data/state').set({json:d,at:Date.now()})).catch(()=>{})},1200)}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(F.includes(t.id))S[t.id]=t.value;else if(d.r){S.r[d.r]=t.value;touch()}else if(d.m){const[i,j]=d.m.split(',');S.mats[i][j]=t.value;touch();if(j==='0')lists()}else return;draw()});
+const touch=()=>{if(S.ex){S.ex=false;$('ex').hidden=true}};
+$('mat').onchange=e=>{S.mat=+e.target.value;draw()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.mach){S.mach=d.mach;all()}else if(d.dm){S.mats.splice(+d.dm,1);S.mat=-1;all()}else if(d.o){const x=S.quotes[+d.o];Object.assign(S,x.s);if(!S.mats[S.mat])S.mat=0;all();scrollTo({top:0,behavior:'smooth'})}else if(d.dq){S.quotes.splice(+d.dq,1);quotes();keep()}});
+$('addM').onclick=()=>{S.mats.push(['خامة جديدة',0,0,0,S.mach]);S.mat=S.mats.length-1;all();$(`m${S.mat}_0`).select()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('quote').textContent);$('copied').textContent='اتنسخ. الصقه للعميل.'}catch{getSelection().selectAllChildren($('quote'));$('copied').textContent='النص متحدد، انسخه.'}setTimeout(()=>$('copied').textContent='',4000)};
+$('save').onclick=()=>{const q=Math.max(1,n(S.q)||1),c=calc(q),s={};for(const k of[...F,'mach','mat'])s[k]=S[k];S.quotes.unshift({ds:S.ds||c.name,cn:S.cn,q,price:c.price,date:new Date().toLocaleDateString('ar-EG-u-nu-latn'),s});S.quotes=S.quotes.slice(0,100);quotes();keep();$('copied').textContent='اتحفظت تحت في التسعيرات.';setTimeout(()=>$('copied').textContent='',4000)};
+$('exp').onclick=async()=>{const b=new TextEncoder().encode(JSON.stringify({mats:S.mats,r:S.r}));let s='';b.forEach(x=>s+=String.fromCharCode(x));$('impT').value=btoa(s);try{await navigator.clipboard.writeText($('impT').value);$('impS').textContent='الكود اتنسخ. ابعته لنفسك وافتحه على الجهاز التاني.'}catch{$('impT').select();$('impS').textContent='الكود متحدد، انسخه.'}};
+$('imp').onclick=()=>{try{const o=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob($('impT').value.trim()),c=>c.charCodeAt(0))));if(!Array.isArray(o.mats)||!o.r)throw 0;S.mats=o.mats.filter(Array.isArray);S.r={...S.r,...o.r};S.ex=false;S.mat=-1;all();$('impT').value='';$('impS').textContent='أسعارك اتنقلت.'}catch{$('impS').textContent='الكود ناقص. انسخه كامل وجرب تاني.'}};
+const norm=o=>({...FRESH(),...o,r:{...FRESH().r,...o?.r}}),local=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+const start=async d=>{const l=local();S=norm(d?.mats?d:l||{});ready=true;all();$('where').textContent='أسعارك محفوظة في المتصفح على الجهاز ده بس، ومحدش غيرك بيشوفها.';
+  const D=window.claude?.use?await window.claude.use('db').catch(()=>null):null;if(!D)return;try{const s=await D.doc('data/state').get();if(s.exists&&!d?.mats){S=norm(JSON.parse(s.data().json));all()}db=D;$('where').textContent='أسعارك محفوظة في حسابك، وهتلاقيها من الموبايل واللاب.'}catch{}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
