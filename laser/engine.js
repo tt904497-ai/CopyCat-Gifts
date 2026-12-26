@@ -77,12 +77,23 @@ E.bridge = (reg, w) => {
 };
 
 /* ---------- التعشيق ---------- */
+/* تقسيم ضلع طوله L لأسنان. opt = {n: عدد الأسنان, g: المسافة بينهم, m: أقل طرف}، ومن غيره تقسيم متساوي تلقائي.
+   الترتيب: طرف، سن، مسافة، سن ... طرف. الطرف = المسافة، بس مش أقل من التخانة + ٢ عشان الركن يفضل سليم */
+E.joint = (L, t, opt, fw) => {
+  if (!opt) { let n = E.fingers(L, fw); if (L / n < t + .5) n = 1; const s = L / n; return { b: Array.from({ length: n + 1 }, (_, i) => i * s), n: (n - 1) / 2, g: s, w: s, L }; }
+  const m0 = opt.m ?? t + 2, wm = Math.max(2, t * .7), want = [Math.max(1, Math.round(opt.n)), Math.max(1, +opt.g)]; let [n, g] = want, w = 0;
+  if (L < 2 * m0 + wm) return { b: [0, L], n: 0, g: 0, w: 0, L, adj: true };
+  /* لو الأرقام أكبر من الضلع: نقسّمه بالتساوي على نفس العدد، ولو الأسنان هتطلع رفيعة نقلل العدد */
+  const fit = () => (L - (n - 1) * g - 2 * Math.max(g, m0)) / n;
+  for (; n >= 1; n--) { g = want[1]; w = fit(); if (w >= wm - 1e-9) break; g = L / (2 * n + 1); if (g < m0) g = (L - 2 * m0) / (2 * n - 1); g = Math.floor(g * 10) / 10; w = fit(); if (g >= wm && w >= wm - 1e-9 || n === 1) break; }
+  const m = Math.max(g, m0), b = [0]; let x = m; for (let i = 0; i < n; i++) { b.push(x, x + w); x += w + g; } b.push(L); return { b, n, g, w, L, adj: n !== want[0] || Math.abs(g - want[1]) > .05 };
+};
 E.fingers = (L, fw) => { let n = Math.max(1, Math.floor(L / fw)); if (n % 2 === 0) n--; return Math.max(n, L > 3 * 4 ? 3 : 1); };
-/* لوح w×h، لكل ضلع: null سادة، أو {ends:true لو القطعة دي ماسكة الأطراف, n, from, to} */
+/* لوح w×h، لكل ضلع: null سادة، أو {ends:true لو القطعة دي ماسكة الأطراف, j: تقسيم الضلع, from} */
 E.panel = (w, h, t, ed) => {
   const cut = [], side = (e, L, f) => {
-    if (!e) return; const a = e.from ?? 0, b = e.to ?? L, s = (b - a) / e.n;
-    for (let i = 0; i < e.n; i++) if ((i % 2 === 0) !== e.ends) cut.push(f(a + i * s, s));
+    if (!e) return; const a = e.from ?? 0, b = e.j.b;
+    for (let i = 0; i < b.length - 1; i++) if ((i % 2 === 0) !== e.ends) cut.push(f(a + b[i], b[i + 1] - b[i]));
   };
   side(ed.b, w, (x, s) => E.rect(x, -1, s, t + 1)); side(ed.t, w, (x, s) => E.rect(x, h - t, s, t + 1));
   side(ed.l, h, (y, s) => E.rect(-1, y, t + 1, s)); side(ed.r, h, (y, s) => E.rect(w - t, y, t + 1, s));
@@ -91,20 +102,20 @@ E.panel = (w, h, t, ed) => {
 const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], N = v => v.map(a => -a);
 E.X = X; E.Y = Y; E.Z = Z; E.N = N;
 /* صندوق خارجي W×D×H. الأولوية في الأركان: أمام/خلف ثم الجوانب ثم القاعدة/السقف */
-E.box = (W, D, H, t, { skip = '', fw = Math.max(10, 3.5 * t), hf = H, at = [0, 0, 0], names } = {}) => {
-  const has = c => !skip.includes(c), nW = E.fingers(W, fw), nD = E.fingers(D, fw), nH = E.fingers(H, fw), nF = E.fingers(hf, fw), P = [], A = (o) => o.map((v, i) => v + at[i]);
+E.box = (W, D, H, t, { skip = '', fw = Math.max(10, 3.5 * t), hf = H, at = [0, 0, 0], names, joint = {} } = {}) => {
+  const has = c => !skip.includes(c), nW = E.joint(W, t, joint.x, fw), nD = E.joint(D, t, joint.y, fw), nH = E.joint(H, t, joint.z, fw), nF = hf === H ? nH : E.joint(hf, t, joint.z, fw), P = [], A = (o) => o.map((v, i) => v + at[i]);
   const nm = { f: ['الواجهة', 'Front'], k: ['الظهر', 'Back'], l: ['الجانب الأيسر', 'Left side'], r: ['الجانب الأيمن', 'Right side'], b: ['القاعدة', 'Base'], t: ['السقف', 'Top'], ...names };
   const T = has('t'), B = has('b');
-  const fb = h2 => ({ b: B && { ends: true, n: nW }, t: T && h2 === H && { ends: true, n: nW } });
-  if (has('f')) P.push({ id: 'f', name: nm.f, r: E.panel(W, hf, t, { ...fb(hf), l: has('l') && { ends: true, n: nF }, r: has('r') && { ends: true, n: nF } }), place: { o: A([0, t, 0]), u: X, v: Z }, ex: [0, -1, 0] });
-  if (has('k')) P.push({ id: 'k', name: nm.k, r: E.panel(W, H, t, { ...fb(H), l: has('r') && { ends: true, n: nH }, r: has('l') && { ends: true, n: nH } }), place: { o: A([W, D - t, 0]), u: N(X), v: Z }, ex: [0, 1, 0] });
-  const lr = { b: B && { ends: true, n: nD }, t: T && { ends: true, n: nD } }, eF = has('f') && { ends: false, n: nF, from: 0, to: hf }, eK = has('k') && { ends: false, n: nH };
+  const fb = h2 => ({ b: B && { ends: true, j: nW }, t: T && h2 === H && { ends: true, j: nW } });
+  if (has('f')) P.push({ id: 'f', name: nm.f, r: E.panel(W, hf, t, { ...fb(hf), l: has('l') && { ends: true, j: nF }, r: has('r') && { ends: true, j: nF } }), place: { o: A([0, t, 0]), u: X, v: Z }, ex: [0, -1, 0] });
+  if (has('k')) P.push({ id: 'k', name: nm.k, r: E.panel(W, H, t, { ...fb(H), l: has('r') && { ends: true, j: nH }, r: has('l') && { ends: true, j: nH } }), place: { o: A([W, D - t, 0]), u: N(X), v: Z }, ex: [0, 1, 0] });
+  const lr = { b: B && { ends: true, j: nD }, t: T && { ends: true, j: nD } }, eF = has('f') && { ends: false, j: nF, from: 0 }, eK = has('k') && { ends: false, j: nH };
   if (has('l')) P.push({ id: 'l', name: nm.l, r: E.panel(D, H, t, { ...lr, l: eK, r: eF }), place: { o: A([t, D, 0]), u: N(Y), v: Z }, ex: [-1, 0, 0] });
   if (has('r')) P.push({ id: 'r', name: nm.r, r: E.panel(D, H, t, { ...lr, l: eF, r: eK }), place: { o: A([W - t, 0, 0]), u: Y, v: Z }, ex: [1, 0, 0] });
-  const bt = { b: has('f') && { ends: false, n: nW }, t: has('k') && { ends: false, n: nW }, l: has('l') && { ends: false, n: nD }, r: has('r') && { ends: false, n: nD } };
+  const bt = { b: has('f') && { ends: false, j: nW }, t: has('k') && { ends: false, j: nW }, l: has('l') && { ends: false, j: nD }, r: has('r') && { ends: false, j: nD } };
   if (B) P.push({ id: 'b', name: nm.b, r: E.panel(W, D, t, bt), place: { o: A([0, 0, 0]), u: X, v: Y }, ex: [0, 0, -1] });
   if (T) P.push({ id: 't', name: nm.t, r: E.panel(W, D, t, bt), place: { o: A([0, 0, H - t]), u: X, v: Y }, ex: [0, 0, 1] });
-  return P;
+  P.joint = { x: nW, y: nD, z: nH }; return P;
 };
 
 /* ---------- مسار مغلق بطول القوس: نقطة، مماس، انحناء ---------- */
